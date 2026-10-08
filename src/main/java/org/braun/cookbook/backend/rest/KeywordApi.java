@@ -10,7 +10,6 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.*;
-import org.braun.cookbook.backend.process.KeywordFacade;
 import org.braun.cookbook.backend.process.KeywordFactory;
 import org.braun.cookbook.web.ui.AdminBean;
 

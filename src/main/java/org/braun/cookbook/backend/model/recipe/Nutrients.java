@@ -56,6 +56,7 @@ public class Nutrients implements EmptyElement {
         if (line == null) {
             return;
         }
+        line = line.trim();
         if (!line.startsWith("Nährwert") && !line.toLowerCase().startsWith("pro")) {
             return;
         }

@@ -8,11 +8,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
@@ -42,6 +42,99 @@ import org.braun.cookbook.backend.process.RecipeFacade;
 public abstract class CrawlerBase<U extends UrlBase> extends BackgroundTask {
 
     protected static final Logger LOG = LogManager.getLogger();
+    
+    private static final List<Meaning> keywordTransformed = new ArrayList<>();
+    static {
+        keywordTransformed.add(new Meaning("FRÜHLING", "FRÜHLING"));
+        keywordTransformed.add(new Meaning("FRÜHJAHR", "FRÜHLING"));
+        keywordTransformed.add(new Meaning("SOMMER", "SOMMER"));
+        keywordTransformed.add(new Meaning("HERBST", "HERBST"));
+        keywordTransformed.add(new Meaning("WINTER", "WINTER"));
+        keywordTransformed.add(new Meaning("KÜRBIS", "KÜRBIS"));
+        keywordTransformed.add(new Meaning("HOKKAIDO", "KÜRBIS"));
+        keywordTransformed.add(new Meaning("SPAGHETTI", "TEIGWAREN"));
+        keywordTransformed.add(new Meaning("TORTELLINI", "TEIGWAREN"));
+        keywordTransformed.add(new Meaning("GEFLÜGEL", "GEFLÜGEL"));
+        
+        keywordTransformed.add(new Meaning("ERBSE", "HÜLSENFRÜCHTE"));
+        keywordTransformed.add(new Meaning("BOHNE", "HÜLSENFRÜCHTE"));
+        keywordTransformed.add(new Meaning("LINSEN", "HÜLSENFRÜCHTE"));
+        keywordTransformed.add(new Meaning("MUSCHEL", "MEERESFRÜCHTE"));
+
+        keywordTransformed.add(new Meaning("PUTEN", "GEFLÜGEL"));
+        keywordTransformed.add(new Meaning("PUTEN", "FLEISCH"));
+        keywordTransformed.add(new Meaning("PUTEN", "PUTE"));
+        keywordTransformed.add(new Meaning("ENTEN", "GEFLÜGEL"));
+        keywordTransformed.add(new Meaning("ENTEN", "FLEISCH"));
+        keywordTransformed.add(new Meaning("ENTE", "ENTE"));
+        
+        
+        
+        keywordTransformed.add(new Meaning("LAMM", "LAMM"));
+        keywordTransformed.add(new Meaning("LAMM", "FLEISCH"));
+
+        keywordTransformed.add(new Meaning("SCHWEIN", "SCHWEIN"));
+        keywordTransformed.add(new Meaning("SCHWEIN", "FLEISCH"));
+
+        keywordTransformed.add(new Meaning("KALB", "KALB"));
+        keywordTransformed.add(new Meaning("KALB", "FLEISCH"));
+        keywordTransformed.add(new Meaning("RIND", "RIND"));
+        keywordTransformed.add(new Meaning("RIND", "FLEISCH"));
+        keywordTransformed.add(new Meaning("HIRSCH", "WILD"));
+        keywordTransformed.add(new Meaning("HIRSCH", "FLEISCH"));
+        
+        keywordTransformed.add(new Meaning("ASIA", "ASIEN"));
+        keywordTransformed.add(new Meaning("APFEL", "OBST"));
+        keywordTransformed.add(new Meaning("ANANAS", "OBST"));
+        keywordTransformed.add(new Meaning("BANANE", "OBST"));
+        keywordTransformed.add(new Meaning("BEERE", "OBST"));
+        keywordTransformed.add(new Meaning("ERDBEER", "OBST"));
+        keywordTransformed.add(new Meaning("HIMBEER", "OBST"));
+        keywordTransformed.add(new Meaning("MANGO", "OBST"));
+        keywordTransformed.add(new Meaning("KIRSCH", "OBST"));
+        keywordTransformed.add(new Meaning("KIWI", "OBST"));
+        keywordTransformed.add(new Meaning("ORANGE", "OBST"));
+        keywordTransformed.add(new Meaning("PFIRSICH", "OBST"));
+        keywordTransformed.add(new Meaning("STEINOBST", "OBST"));
+        keywordTransformed.add(new Meaning("HEIDELBEER", "OBST"));
+        keywordTransformed.add(new Meaning("ZWETSCHGE", "OBST"));
+        keywordTransformed.add(new Meaning("MIRABELLEN", "OBST"));
+        keywordTransformed.add(new Meaning("KUCHEN", "KUCHEN"));
+        keywordTransformed.add(new Meaning("MUFFIN", "KUCHEN"));
+        keywordTransformed.add(new Meaning("MUFFIN", "BACKEN"));
+        keywordTransformed.add(new Meaning("SUPPE", "SUPPE"));
+        keywordTransformed.add(new Meaning("HÄHNCHEN", "HUHN"));
+        keywordTransformed.add(new Meaning("KOHL", "KOHL"));
+        keywordTransformed.add(new Meaning("KRAUT", "KOHL"));
+        keywordTransformed.add(new Meaning("BROKKOLI", "KOHL"));
+        keywordTransformed.add(new Meaning("WIRSING", "KOHL"));
+        keywordTransformed.add(new Meaning("KARTOFFEL", "KARTOFFELN"));
+        keywordTransformed.add(new Meaning("FISCH", "FISCH"));
+        keywordTransformed.add(new Meaning("LACHS", "FISCH"));
+        keywordTransformed.add(new Meaning("MATJES", "FISCH"));
+        keywordTransformed.add(new Meaning("FORELLE", "FISCH"));
+        keywordTransformed.add(new Meaning("HECHT", "FISCH"));
+        keywordTransformed.add(new Meaning("KARPFEN", "FISCH"));
+        keywordTransformed.add(new Meaning("KABELJAU", "FISCH"));
+        keywordTransformed.add(new Meaning("SCHOLLE", "FISCH"));
+        keywordTransformed.add(new Meaning("HEILBUT", "FISCH"));
+        keywordTransformed.add(new Meaning("MAKRELE", "FISCH"));
+        keywordTransformed.add(new Meaning("WELS", "FISCH"));
+        keywordTransformed.add(new Meaning("WOLFSBARSCH", "FISCH"));
+        keywordTransformed.add(new Meaning("PILZ", "PILZE"));
+        keywordTransformed.add(new Meaning("SALAT", "SALAT"));
+
+        keywordTransformed.add(new Meaning("CASHEW", "NÜSSE"));
+        keywordTransformed.add(new Meaning("WALNUSS", "NÜSSE"));
+        keywordTransformed.add(new Meaning("ERDNUSS", "NÜSSE"));
+        keywordTransformed.add(new Meaning("ERDNÜSSE", "NÜSSE"));
+        keywordTransformed.add(new Meaning("WALNÜSSE", "NÜSSE"));
+        keywordTransformed.add(new Meaning("HASELNUSS", "NÜSSE"));
+        keywordTransformed.add(new Meaning("HASELNÜSSE", "NÜSSE"));
+
+        keywordTransformed.add(new Meaning("GEMÜSE", "GEMÜSE"));
+        keywordTransformed.add(new Meaning("KÄSE", "KÄSE"));
+    }
 
     @Inject
     RecipeFacade recipeFacade;
@@ -68,14 +161,29 @@ public abstract class CrawlerBase<U extends UrlBase> extends BackgroundTask {
                         recipe.getSource().setValue(pathParent);
                     }
                     recipe.getSource().setUrl(url.getUrl());
+                    Set<String> transformedKeywords = new HashSet<>();
                     Set<Category> converted = new HashSet<>(recipe.getCategories().getCategories().size());
                     for (Category c : recipe.getCategories().getCategories()) {
                         Keyword k = KeywordFactory.getInstance().getByName(c.getName());
                         if (k != null) {
                             converted.add(new Category().name(String.valueOf(k.getId())));
                         } else {
-                            LOG.info("For {} Keyword {} not found", url.getUrl(), c.getName().toUpperCase());
-                            unknownKeywords.add(c.getName().toUpperCase());
+                            List<String> transformed = transformKeyword(c.getName().toUpperCase());
+                            if (transformed.isEmpty()) {
+                                LOG.info("For {} Keyword {} not found", url.getUrl(), c.getName().toUpperCase());
+                                unknownKeywords.add(c.getName().toUpperCase());
+                            } else {
+                                transformedKeywords.addAll(transformed);
+                            }
+                        }
+                    }
+                    for (String t : transformedKeywords) {
+                        Keyword k = KeywordFactory.getInstance().getByName(t);
+                        if (k != null) {
+                            converted.add(new Category().name(String.valueOf(k.getId())));
+                        } else {
+                            LOG.info("For {} Keyword transformed {} not found", url.getUrl(), t);
+                            unknownKeywords.add(t);
                         }
                     }
                     recipe.getCategories().getCategories().clear();
@@ -163,4 +271,42 @@ public abstract class CrawlerBase<U extends UrlBase> extends BackgroundTask {
     protected int currentYear() {
         return now().get(Calendar.YEAR);
     }
+    private List<String> transformKeyword(String keyword) {
+        List<String> result = new ArrayList<>();
+        for (Meaning m : keywordTransformed) {
+            if (keyword.contains(m.getPart())) {
+                result.add(m.getName());
+            }
+        }
+        return result;
+    }
+    
+    static class Meaning {
+        String part;
+        String name;
+
+        public Meaning() {}
+        
+        public Meaning(String part, String name) {
+            this.part = part;
+            this.name = name;
+        }
+
+        public String getPart() {
+            return part;
+        }
+
+        public void setPart(String part) {
+            this.part = part;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+    
 }

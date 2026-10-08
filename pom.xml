@@ -17,7 +17,7 @@
         <jakartaee>10.0.0</jakartaee>
         <solr.version>9.10.1</solr.version>
         <jackson>2.19.4</jackson>
-        <primefaces>15.0.13</primefaces>
+        <primefaces>15.0.17</primefaces>
     </properties>
     
     <dependencies>

@@ -137,7 +137,7 @@ public class RecipeFacade {
                     .addField("pathParent")
                     .addField("rating")
                     .addField("height")
-                    .setRows(200)
+                    .setRows(300)
                     .addQuery("modified", new DateWrapper(dateFrom), new DateWrapper(dateTo))
                     .addQueryString("pathParent", pathParent);
             SolrQuery query = builder.build();
@@ -219,6 +219,10 @@ public class RecipeFacade {
         return recipe;
     }
     
+    public String getNewId() {
+        return String.valueOf(sequenceGenerator.getNext());
+    }
+    
     public Recipe insert(Recipe recipe, String pathParent, byte[] image) throws IOException {
         RecipeShort recipeShort = findByUrl(recipe.getSource().getUrl());
         try {
@@ -229,14 +233,18 @@ public class RecipeFacade {
             if (!directory.exists()) {
                 directory.mkdirs();
             }
-            recipe.setId(String.valueOf(sequenceGenerator.getNext()));
-            if (image != null) {
+            if (StringUtils.isBlank(recipe.getId())) {
+                recipe.setId(getNewId());
+            }
+            if (image != null && image.length > 0) {
                 String name = pathParent + "/" + recipe.getId() + ".jpg";
                 recipe.setImageUrl(name);
                 File imageFile = new File(getContentDirectory() + "/" + name);
                 try (FileOutputStream fos = new FileOutputStream(imageFile)) {
                     fos.write(image);
                 }
+            } else {
+                recipe.setImageUrl("");
             }
             recipe.setRelativeName(pathParent + "/" + recipe.getId() + ".xml");
             File recipeFile = new File(getContentDirectory() + "/" + recipe.getRelativeName());

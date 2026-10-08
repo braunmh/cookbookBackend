@@ -6,9 +6,7 @@ package org.braun.cookbook.backend.model.recipe;
  */
 public class UnorderedList extends ListElement {
 
-    @Override
-    public String getTagName() {
-        return "ul";
+    public UnorderedList() {
+        setOrderedList(false);
     }
-    
 }

@@ -65,29 +65,40 @@
                                 <p:outputLabel for="@previous" value="Einheit" />
                             </comp:inputElement>
                             <comp:inputElement>
-                                <p:selectBooleanCheckbox id="evaluated" value="#{recipeEditBean.model.evaluated}" itemLabel="ausprobiert"/>
+                                <p:autoComplete id="pathParent" var="pathParent" dropdown="false" 
+                                                multiple="false" value="#{recipeEditBean.model.directory}"
+                                                completeMethod="#{recipeEditBean.getSuggestionPathParent}"
+                                                itemLabel="#{pathParent}" itemValue="#{pathParent}"
+                                                scrollHeight="250"
+                                                disabled="#{not recipeEditBean.model.newRecipe}"
+                                                required="true"
+                                    >
+                                    <p:ajax process="@this"/>
+                                </p:autoComplete>
+                                <p:outputLabel for="pathParent" value="Ordner" />
+                                <p:message id="pathParentMsg" for="pathParent" display="tooltip"/>
                             </comp:inputElement>
-                            <comp:inputElement>
-                                <p:selectOneMenu id="rating"
-                                                 value="#{recipeEditBean.model.rating}">
-                                    <f:selectItems value="#{recipeEditBean.ratingValues}" 
-                                                   var="rating" itemLabel="#{rating.name}" itemValue="#{rating}"/>
-                                    <f:converter converterId="ratingConverter"/>
-                                </p:selectOneMenu>
-                                <p:outputLabel for="@previous" value="Bewertung" />
-                            </comp:inputElement>
-                            <comp:inputElement styleClass="field md:col-12 col-12">
-                                <p:inputText id="source" value="#{recipeEditBean.model.nutrients}" />
-                                <p:outputLabel for="@previous" value="Nährwerte" />
-                            </comp:inputElement>
-                            <comp:inputElement styleClass="field md:col-12 col-12">
-                                <p:inputText id="source" value="#{recipeEditBean.model.source}" />
-                                <p:outputLabel for="@previous" value="Urheber" />
-                            </comp:inputElement>
-                            <comp:inputElement styleClass="field md:col-12 col-12">
-                                <p:inputText id="url" value="#{recipeEditBean.model.url}" />
-                                <p:outputLabel for="@previous" value="Url" />
-                            </comp:inputElement>
+                            
+                            <comp:inputPair>
+                                <comp:inputElementLeft>
+                                    <p:selectBooleanCheckbox id="evaluated" value="#{recipeEditBean.model.evaluated}" itemLabel="ausprobiert"/>
+                                </comp:inputElementLeft>
+                                <comp:inputElementRight>
+                                    <p:selectOneMenu id="rating"
+                                                     value="#{recipeEditBean.model.rating}">
+                                        <f:selectItems value="#{recipeEditBean.ratingValues}" 
+                                                       var="rating" itemLabel="#{rating.name}" itemValue="#{rating}"/>
+                                        <f:converter converterId="ratingConverter"/>
+                                    </p:selectOneMenu>
+                                    <p:outputLabel for="@previous" value="Bewertung" />
+                                </comp:inputElementRight>
+                            </comp:inputPair>
+                            <comp:inputTextConverter id="nutrients" value="#{recipeEditBean.model.recipe.nutrients}" label="Nährwerte" 
+                                            styleClass="field md:col-12 col-12" converterId="nutrientsConverter"/>
+                            <comp:inputText id="source" value="#{recipeEditBean.model.source}" styleClass="field md:col-12 col-12"
+                                            label="Urheber"/>
+                            <comp:inputText id="url" value="#{recipeEditBean.model.url}" styleClass="field md:col-12 col-12"
+                                            label="Url"/>
                             <comp:inputElement id="upload">
                                 <p:fileUpload mode="advanced" 
                                               multiple="false" update="@form"
@@ -114,6 +125,7 @@
                                 </span>
                             </f:facet>
                             <f:converter converterId="ingredientsConverter"/>
+                            <p:ajax process="@this"/>
                         </p:textEditor>
                     </p:tab>
                     <p:tab title="Zubereitung">
@@ -126,6 +138,7 @@
                                 </span>
                             </f:facet>
                             <f:converter converterId="descriptionConverter"/>
+                            <f:ajax render="@this"/>
                         </p:textEditor>
                     </p:tab>
                 </p:tabView>

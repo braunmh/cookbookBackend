@@ -12,8 +12,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -274,8 +273,8 @@ public class WdrEinfachKoestlichCrawler extends Crawler {
 
         private Date toDate(String value) {
             try {
-                LocalDateTime ldt = LocalDateTime.parse(value, formatter);
-                return Date.from(ldt.atOffset(ZoneOffset.UTC).toInstant());
+                ZonedDateTime zdt = ZonedDateTime.parse(value, DateTimeFormatter.ISO_DATE_TIME);
+                return Date.from(zdt.toInstant());
             } catch (DateTimeParseException e) {
                 LOG.error("Can not parse date " + value);
                 return null;

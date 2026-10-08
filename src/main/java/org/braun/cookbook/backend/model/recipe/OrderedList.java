@@ -6,9 +6,8 @@ package org.braun.cookbook.backend.model.recipe;
  */
 public class OrderedList extends ListElement {
 
-    @Override
-    public String getTagName() {
-        return "ol";
+    public OrderedList() {
+        setOrderedList(true);
     }
     
 }

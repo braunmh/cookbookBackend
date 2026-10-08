@@ -17,11 +17,14 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.braun.cookbook.backend.model.Keyword;
 import org.braun.cookbook.backend.model.Recipe;
+import org.braun.cookbook.backend.model.recipe.Categories;
 import org.braun.cookbook.backend.model.recipe.Category;
 import org.braun.cookbook.backend.model.recipe.Description;
 import org.braun.cookbook.backend.model.recipe.Ingredients;
 import org.braun.cookbook.backend.model.recipe.Nutrients;
+import org.braun.cookbook.backend.model.recipe.Source;
 import org.braun.cookbook.backend.model.recipe.Yield;
+import org.braun.cookbook.backend.process.DirectoryFactory;
 import org.braun.cookbook.backend.process.KeywordFactory;
 import org.braun.cookbook.backend.process.RecipeFacade;
 import org.braun.cookbook.util.Configuration;
@@ -77,22 +80,28 @@ public class RecipeEditBean implements DialogBean {
     @Override
     public void onload() {
         if (model == null) {
-            Recipe recipe = recipeFacade.findByPath(path);
-            model = Model.map(recipe);
-            if (StringUtils.isNotBlank(recipe.getImageUrl())) {
-                try (FileInputStream inputStream = 
-                        new FileInputStream(new File(Configuration.getInstance().getContentDirectory() + "/" + recipe.getImageUrl()));
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();) {
-                    if (inputStream != null) {
-                        byte[] buffer = new byte[2048];
-                        int length;
-                        while ((length = inputStream.read(buffer)) > -1) {
-                            baos.write(buffer, 0, length);
+            if (StringUtils.isEmpty(path)) {
+                model = Model.newRecipe();
+                model.getRecipe().setId(recipeFacade.getNewId());
+            } else {
+                Recipe recipe = recipeFacade.findByPath(path);
+                model = Model.map(recipe);
+                model.directory = path.substring(0, path.lastIndexOf("/"));
+                if (StringUtils.isNotBlank(recipe.getImageUrl())) {
+                    try (FileInputStream inputStream = 
+                            new FileInputStream(new File(Configuration.getInstance().getContentDirectory() + "/" + recipe.getImageUrl()));
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();) {
+                        if (inputStream != null) {
+                            byte[] buffer = new byte[2048];
+                            int length;
+                            while ((length = inputStream.read(buffer)) > -1) {
+                                baos.write(buffer, 0, length);
+                            }
                         }
+                        imageBean.put(recipe.getId(), baos.toByteArray());
+                    } catch (IOException e) {
+                        LOG.error(e.getMessage());
                     }
-                    imageBean.put(recipe.getId(), baos.toByteArray());
-                } catch (IOException e) {
-                    LOG.error(e.getMessage());
                 }
             }
         }
@@ -105,6 +114,9 @@ public class RecipeEditBean implements DialogBean {
     
     public void save() {
         try {
+            if (model.isNewRecipe()) {
+                recipeFacade.insert(model.map(), model.getDirectory(), imageBean.getImage(model.getRecipe().getId()));
+            } else {
             byte[] image = imageBean.getImage(model.getRecipe().getId());
             if (image.length > 0) {
                 String imageUrl = model.getRecipe().getRelativeName().replace(".xml", ".jpg");
@@ -114,8 +126,11 @@ public class RecipeEditBean implements DialogBean {
                 } catch (IOException e) {
                     LOG.error("Store Image failed", e);
                 }
+            } else {
+                model.setImageUrl("");
             }
             recipeFacade.update(model.map());
+            }
             close();
         } catch (IOException e) {
             LOG.error("Update recipe " + path, e);
@@ -160,12 +175,13 @@ public class RecipeEditBean implements DialogBean {
         private Recipe recipe;
         private List<Keyword> keywords;
         private CatRating rating;
-        private String nutrients;
+
         private String imageUrl;
+        private String directory;
+        private boolean newRecipe;
 
         public Recipe map() {
             recipe.setRating((rating == null) ? null : rating.getValue());
-            recipe.setNutrients(new Nutrients(nutrients));
             recipe.getCategories().getCategories().clear();
             for (Keyword k : keywords) {
                 recipe.getCategories().add(new Category().name(String.valueOf(k.getId())));
@@ -176,7 +192,6 @@ public class RecipeEditBean implements DialogBean {
         public static Model map(Recipe in) {
             Model out = new Model();
             out.recipe = in;
-            out.nutrients = in.getNutrients().toText();
             out.rating = CatRating.findById(in.getRating());
             out.keywords = new ArrayList<>();
             for (Category c : in.getCategories().getCategories())  {
@@ -185,6 +200,18 @@ public class RecipeEditBean implements DialogBean {
                     out.keywords.add(k);
                 }
             }
+            out.newRecipe = false;
+            return out;
+        }
+        
+        public static Model newRecipe() {
+            Model out = new Model();
+            out.recipe = new Recipe();
+            out.recipe.setCategories(new Categories());
+            out.recipe.setSource(new Source());
+            out.recipe.setNutrients(new Nutrients());
+            out.newRecipe = true;
+            out.directory = "";
             return out;
         }
         
@@ -232,14 +259,6 @@ public class RecipeEditBean implements DialogBean {
             recipe.getSource().setUrl(url);
         }
 
-        public String getNutrients() {
-            return nutrients;
-        }
-
-        public void setNutrients(String nutrients) {
-            this.nutrients = nutrients;
-        }
-
         public String getSource() {
             return recipe.getSource().getValue();
         }
@@ -275,6 +294,22 @@ public class RecipeEditBean implements DialogBean {
         public Yield getYield() {
             return recipe.getYield();
         }
+
+        public String getDirectory() {
+            return directory;
+        }
+
+        public void setDirectory(String directory) {
+            this.directory = directory;
+        }
+
+        public boolean isNewRecipe() {
+            return newRecipe;
+        }
+
+        public void setNewRecipe(boolean newRecipe) {
+            this.newRecipe = newRecipe;
+        }
     }
 
     public RecipeFacade getRecipeFacade() {
@@ -284,4 +319,10 @@ public class RecipeEditBean implements DialogBean {
     public void setRecipeFacade(RecipeFacade recipeFacade) {
         this.recipeFacade = recipeFacade;
     }
+
+    public List<String> getSuggestionPathParent(String value) {
+        return DirectoryFactory.getInstance().getListByName(value);
+    }
+
+    
 }

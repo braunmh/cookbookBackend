@@ -93,7 +93,7 @@ public class DescriptionMapper {
 
             return writer.toString();
         } catch (TransformerException ex) {
-            LOG.error("Convert Dewcription to HTML", ex);
+            LOG.error("Convert Description to HTML", ex);
         }
         return "";
     }
@@ -111,12 +111,20 @@ public class DescriptionMapper {
 
         @Override
         public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
-            if ("ul".equals(qName)) {
-                list = new UnorderedList();
-                description.add(list);
-            } else if ("ol".equals(qName)) {
-                list = new OrderedList();
-                description.add(list);
+            switch (qName) {
+                case "ul" -> {
+                    list = new UnorderedList();
+                    description.add(list);
+                }
+                case "ol" -> {
+                    list = new OrderedList();
+                    description.add(list);
+                }
+                case "li" -> {
+                    if ("bullet".equals(atts.getValue("data-list")) && list.isOrderedList()) {
+                        list.setOrderedList(false);
+                    }
+                }
             }
         }
 
@@ -207,9 +215,8 @@ public class DescriptionMapper {
                         super.characters(value, 0, value.length);
                         super.endElement(uri, "p", "p");
                     }
-                }
-                if ("ul".equals(elementName) || "ol".equals(elementName)) {
-                    super.startElement(uri, qName, qName, attrs);
+                } else {
+                    super.startElement(uri, localName, qName, atts);
                 }
             }
         }

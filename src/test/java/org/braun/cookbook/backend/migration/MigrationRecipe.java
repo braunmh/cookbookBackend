@@ -48,8 +48,8 @@ public class MigrationRecipe extends BaseTest {
     public void replaceKeyword() {
         init();
         KeywordFactory.getInstance().refresh(getKeywordFacade().findAll());
-        Keyword keywordOld = KeywordFactory.getInstance().getById(76l);
-        Keyword keywordNew = KeywordFactory.getInstance().getById(143l);
+        Keyword keywordOld = KeywordFactory.getInstance().getByName("Gesundheit");
+        Keyword keywordNew = null; //KeywordFactory.getInstance().getByName("Gemüse");
         RecipeFacade recipeFacade = getRecipeFacade();
         List<Long> keywords = List.of(keywordOld.getId());
         try {
@@ -58,7 +58,9 @@ public class MigrationRecipe extends BaseTest {
                 Recipe r = Recipe.unmarshal(targetDirectory, rs.getPath());
                 Set<Category> cats = new HashSet<>(r.getCategories().getCategories());
                 cats.removeIf(c -> c.getName().equals(String.valueOf(keywordOld.getId())));
-                cats.add(new Category().name(String.valueOf(keywordNew.getId())));
+                if (keywordNew != null) {
+                    cats.add(new Category().name(String.valueOf(keywordNew.getId())));
+                }
                 r.getCategories().getCategories().clear();
                 r.getCategories().getCategories().addAll(cats);
                 r.marshall(targetDirectory, rs.getPath());

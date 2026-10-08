@@ -34,6 +34,7 @@
             <p:submenu label="Administration">
                 <p:menuitem value="Job" icon="pi-fw pi pi-database" outcome="/admin/jobs"/>
                 <p:menuitem value="Stichwörter" icon="pi-fw pi pi-database" action="#{adminBean.refreshCaches()}"/>
+                <p:menuitem value="Neues Rezept" action="#{adminBean.openDialogNewRecipe()}"/>
             </p:submenu>
         </p:menu>
     </cc:implementation>

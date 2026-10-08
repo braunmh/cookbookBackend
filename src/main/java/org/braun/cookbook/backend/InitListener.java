@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.braun.cookbook.backend.process.DirectoryFactory;
 import org.braun.cookbook.backend.process.KeywordFacade;
 import org.braun.cookbook.backend.process.KeywordFactory;
 import org.braun.cookbook.util.Configuration;
@@ -34,6 +35,7 @@ public class InitListener implements ServletContextListener {
             LOG.fatal("Initialation failed. Can not read configuartion-file.", e);
         }
         KeywordFactory.getInstance().refresh(KeywordFacade.findAll());
+        DirectoryFactory.getInstance().refresh();
         LOG.info("Initialize Appliction done.");
     }
     

@@ -16,11 +16,14 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
+import java.util.ListIterator;
+import java.util.Optional;
 import java.util.Set;
 import static org.braun.cookbook.backend.crawler.Crawler.LOG;
 import org.braun.cookbook.backend.model.BackgroundJobType;
 import org.braun.cookbook.backend.model.Recipe;
 import org.braun.cookbook.backend.model.RecipeLd;
+import org.braun.cookbook.backend.model.recipe.Category;
 import org.braun.cookbook.backend.model.recipeLd.RecipeArd;
 import org.ccil.cowan.tagsoup.Parser;
 import org.xml.sax.Attributes;
@@ -36,6 +39,8 @@ import org.xml.sax.helpers.XMLFilterImpl;
 @Stateless
 @TransactionManagement(TransactionManagementType.BEAN)
 public class ArdSwrCrawler extends Crawler {
+    
+    private static final List<String> authors = List.of("Sabine Schütze", "Martin Gehrlein", "Jörg Ilzhöfer", "Rainer Klutsch", "Sven Bach", "Sören Anders");
     
     @Override
     protected Recipe getRecipe(UrlString url) {
@@ -54,6 +59,15 @@ public class ArdSwrCrawler extends Crawler {
                 Recipe recipe = recipeLd.toRecipe();
                 if (recipe.getTitle() != null && recipe.getTitle().startsWith("Rezept:")) {
                     recipe.setTitle(recipe.getTitle().substring(8));
+                }
+                ListIterator<Category> iter = recipe.getCategories().getCategories().listIterator();
+                while (iter.hasNext()) {
+                    Category c = iter.next();
+                    Optional<String> author = authors.stream().filter(a -> a.equalsIgnoreCase(c.getName())).findFirst();
+                    if (author.isPresent()) {
+                        iter.remove();
+                        recipe.getSource().setValue(recipe.getSource().getValue() + " (" + author + ")");
+                    }
                 }
                 return recipe;
             }

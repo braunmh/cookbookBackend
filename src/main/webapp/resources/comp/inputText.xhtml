@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+          
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+
+    <!-- INTERFACE -->
+    <cc:interface>
+        <cc:attribute name="value" rendered="true"/>
+        <cc:attribute name="label" type="java.lang.String"/>
+        <cc:attribute name="styleClass" required="false" type="java.lang.String" default="field md:col-6 col-12"/>
+    </cc:interface>
+
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <h:panelGroup layout="block" styleClass="#{cc.attrs.styleClass}">
+            <div class="ui-outputpanel ui-widget ui-float-label">
+                <p:inputText id="input" value="#{cc.attrs.value}">
+                    <f:ajax render="@this msg label"/>
+                </p:inputText>
+                <p:message id="msg" for="input" display="tooltip"/>
+                <p:outputLabel id="label" for="@previous" value="#{cc.attrs.label}"/>
+            </div>
+        </h:panelGroup>
+    </cc:implementation>
+</html>

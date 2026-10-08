@@ -11,6 +11,7 @@ import org.braun.cookbook.backend.crawler.EffileeCrawler;
 import org.braun.cookbook.backend.crawler.EssenUndTrinkenCrawler;
 import org.braun.cookbook.backend.crawler.BrigitteCrawler;
 import org.braun.cookbook.backend.crawler.LeckerCrawler;
+import org.braun.cookbook.backend.crawler.UmschauCrawler;
 import org.braun.cookbook.backend.crawler.WdrEinfachKoestlichCrawler;
 import org.braun.cookbook.backend.crawler.WdrHierUndHeuteCrawler;
 import org.braun.cookbook.backend.process.BackgroundTask;
@@ -38,6 +39,7 @@ public class BackgroundJobTypeFactory {
         JOB_DEFINITIONS.put(BackgroundJobType.ArdHrCrawler, ArdHrCrawler.class);
         JOB_DEFINITIONS.put(BackgroundJobType.ArdHrDolceVitaCrawler, ArdHrDolceVitaCrawler.class);
         JOB_DEFINITIONS.put(BackgroundJobType.ArdBrCrawler, ArdBrCrawler.class);
+        JOB_DEFINITIONS.put(BackgroundJobType.UmschauCrawler, UmschauCrawler.class);
     }
     
     private final EnumMap<BackgroundJobType, Class<? extends BackgroundTask>> JOB_DEFINITIONS = new EnumMap<>(BackgroundJobType.class);

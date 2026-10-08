@@ -34,6 +34,8 @@ public class NewsBean implements Serializable {
     
     private List<String> pathParents;
     
+    private int days; 
+    
     @Inject
     private RecipeFacade recipeFacade;
 
@@ -43,11 +45,12 @@ public class NewsBean implements Serializable {
         Set<String> temp = result.stream().map(r -> r.getPathParent()).collect(Collectors.toSet());
         pathParents = new ArrayList<>(temp);
         pathParents.sort((o1, o2) -> o1.compareTo(o2));
+        days = 14;
     }
 
     public void refresh() {
         try {
-            result = recipeFacade.findNews(14, pathParent);
+            result = recipeFacade.findNews(days, pathParent);
         } catch (ConditionParseException e) {
             LOG.debug("Initialisierung failed.");
             result = Collections.emptyList();
@@ -69,6 +72,14 @@ public class NewsBean implements Serializable {
     public List<String> getSuggestionPathParent(String value) {
         final String val = value.toUpperCase();
         return pathParents.stream().filter(p -> p.toUpperCase().contains(val)).toList();
+    }
+
+    public int getDays() {
+        return days;
+    }
+
+    public void setDays(int days) {
+        this.days = days;
     }
 
 }
