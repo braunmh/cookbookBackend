@@ -1,5 +1,6 @@
 package org.braun.cookbook.web.ui;
 
+import org.braun.cookbook.web.im.SessionUserBean;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;

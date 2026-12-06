@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:comp="jakarta.faces.composite/comp"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+    <h:head>
+        <title>Anmelden</title>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <h:outputStylesheet name="default.css" library="css"/>
+        <h:outputStylesheet name="primeflex3.css" library="css"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    </h:head>
+    <h:body>
+        <f:view id="view">
+            <f:metadata>
+            </f:metadata>
+            <h:form id="form" style="height: 15em;">
+                <div>
+                    <comp:inputElement>
+                        <comp:inputText id="username" value="#{loginBean.username}" label="Benutzerkennung" />
+                    </comp:inputElement>
+                    <comp:inputElement>
+                        <comp:inputPassword id="password" value="#{loginBean.password}" label=" Password"/>
+                    </comp:inputElement>
+                    <div>
+                        <p:commandButton action="#{loginBean.login()}" 
+                                         value="Anmelden" 
+                                         ajax="false"
+                                         update="@form" 
+                                         style="width: auto;"/>
+                    </div>
+                </div>
+            </h:form>
+        </f:view>
+    </h:body>
+</ui:composition>

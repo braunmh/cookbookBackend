@@ -1,10 +1,13 @@
-package org.braun.cookbook.web.ui;
+package org.braun.cookbook.web.im;
 
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.Serializable;
 import java.util.Map;
+import java.util.Set;
+import org.omnifaces.util.Servlets;
 
 /**
  *
@@ -13,6 +16,16 @@ import java.util.Map;
 @Named(value = "sessionUserBean")
 @SessionScoped
 public class SessionUserBean implements Serializable {
+    
+    private boolean initialized;
+    
+    private boolean authenticated;
+    
+    private String remoteIpAddress;
+    
+    private String username;
+    
+    private Set<String> groups;
     
     int innerWidth;
     int innerHeight;
@@ -54,4 +67,28 @@ public class SessionUserBean implements Serializable {
             return 0;
         }
     }
+
+    public boolean isInitialized() {
+        return initialized;
+    }
+    
+    public void initialize(HttpServletRequest request) {
+        remoteIpAddress = Servlets.getRemoteAddr(request);
+        initialized = true;
+    }
+    
+    public void authenticate (String username, Set<String> groups) {
+        authenticated = true;
+        this.username = username;
+        this.groups = groups;
+    }
+    
+    public boolean isLocalUser() {
+        return remoteIpAddress != null && remoteIpAddress.startsWith("192.168");
+    }
+
+    public boolean isAuthenticated() {
+        return authenticated || isLocalUser();
+    }
+   
 }

@@ -30,8 +30,10 @@
             <p:submenu label="Suchen">
                 <p:menuitem value="Rezepte suchen" outcome="/recipe/search.xhtml" icon="pi pi-fw pi-search" partialSubmit="true"/>
                 <p:menuitem value="News" outcome="/recipe/news.xhtml" icon="pi pi-fw pi-search" partialSubmit="true" />
+                <p:menuitem value="Anmelden" action="#{adminBean.openDialogLogin()}" rendered="#{not sessionUserBean.authenticated}"/>
+                <p:menuitem value="Abmelden" action="#{adminBean.logoff()}" rendered="#{sessionUserBean.authenticated}"/>
             </p:submenu>
-            <p:submenu label="Administration">
+            <p:submenu label="Administration" rendered="#{sessionUserBean.authenticated}">
                 <p:menuitem value="Job" icon="pi-fw pi pi-database" outcome="/admin/jobs"/>
                 <p:menuitem value="Stichwörter" icon="pi-fw pi pi-database" action="#{adminBean.refreshCaches()}"/>
                 <p:menuitem value="Neues Rezept" action="#{adminBean.openDialogNewRecipe()}"/>

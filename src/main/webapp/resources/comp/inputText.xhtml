@@ -20,6 +20,7 @@
             <div class="ui-outputpanel ui-widget ui-float-label">
                 <p:inputText id="input" value="#{cc.attrs.value}">
                     <f:ajax render="@this msg label"/>
+                    <p:ajax event="change" update="input msg label @parent"/>
                 </p:inputText>
                 <p:message id="msg" for="input" display="tooltip"/>
                 <p:outputLabel id="label" for="@previous" value="#{cc.attrs.label}"/>

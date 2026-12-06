@@ -58,10 +58,17 @@ div.r_description {
     padding: 0;
 }
 
-div.r_description ol {
-    margin-left: 1em;
-    padding-left: 1em;
+div.r_description h2 {
+    font-size: 1em;
+    font-weight: bold;
+    padding: 0.2rem;
 }
-div.r_description ol li {
-    margin-top: 0.15em;
+
+div.r_description ol, div.r_description ul {
+padding-inline-start: 0;
+  list-style-position: inside;
+  list-style-type: square;
+}
+div.r_description ol li, div.r_description ul li {
+    padding: 0.2em;
 }

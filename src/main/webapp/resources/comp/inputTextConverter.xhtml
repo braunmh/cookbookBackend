@@ -22,9 +22,10 @@
                 <p:inputText id="input" value="#{cc.attrs.value}">
                     <f:converter converterId="#{cc.attrs.converterId}"/>
                     <f:ajax render="@this msg label"/>
+                    <p:ajax event="change" update="@this msg label"/>
                 </p:inputText>
                 <p:message id="msg" for="input" display="tooltip"/>
-                <p:outputLabel id="label" for="@previous" value="#{cc.attrs.label}"/>
+                <p:outputLabel id="label" for="input" value="#{cc.attrs.label}"/>
             </div>
         </h:panelGroup>
     </cc:implementation>

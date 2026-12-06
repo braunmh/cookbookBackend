@@ -13,6 +13,8 @@ import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
 import org.braun.cookbook.backend.model.BackgroundJobType;
@@ -26,7 +28,6 @@ import org.braun.cookbook.backend.model.Suggestion;
 import org.braun.cookbook.backend.model.recipe.Category;
 import org.braun.cookbook.backend.process.BaseTest;
 import org.braun.cookbook.backend.process.IndexingFacade;
-import org.braun.cookbook.backend.process.KeywordFacade;
 import org.braun.cookbook.backend.process.KeywordFactory;
 import org.braun.cookbook.backend.process.RecipeFacade;
 import org.braun.cookbook.backend.process.SequenceGenerator;
@@ -40,16 +41,21 @@ import org.xml.sax.SAXException;
  */
 public class MigrationRecipe extends BaseTest {
     
-    private final String sourceDirectory = "/data/CookBookJSF";
+    private final String sourceDirectory = "/data/CookBookJSF/Recipes";
     private final String targetDirectory = "/opt/solr/data/cookbook/content";
     private Properties props;
     
     @Test
     public void replaceKeyword() {
         init();
+
         KeywordFactory.getInstance().refresh(getKeywordFacade().findAll());
-        Keyword keywordOld = KeywordFactory.getInstance().getByName("Gesundheit");
-        Keyword keywordNew = null; //KeywordFactory.getInstance().getByName("Gemüse");
+        Keyword keywordOld = KeywordFactory.getInstance().getByName("Zucchini");
+        Keyword keywordNew = KeywordFactory.getInstance().getByName("Gemüse");
+        if (keywordOld == null || keywordNew == null || Objects.equals(keywordNew.getId(), keywordOld.getId())) {
+            System.out.println("No Recipes where updated");
+            return;
+        }
         RecipeFacade recipeFacade = getRecipeFacade();
         List<Long> keywords = List.of(keywordOld.getId());
         try {
@@ -65,6 +71,7 @@ public class MigrationRecipe extends BaseTest {
                 r.getCategories().getCategories().addAll(cats);
                 r.marshall(targetDirectory, rs.getPath());
             }
+            System.out.println("Recipes updated " + res.size());
         } catch (Exception e) {
             e.printStackTrace(System.out);
         }
@@ -265,34 +272,84 @@ public class MigrationRecipe extends BaseTest {
         }
     }
     
-   // // @Test
-    public void migrateCountries() {
-        KeywordFacade keywordFacade = getKeywordFacade();
-        props = new Properties();
-        try {
-            props.loadFromXML(new FileInputStream("/data/CookBookJSF/WEB-INF/conf/country.xml"));
-        } catch (IOException e) {
-            e.printStackTrace(System.out);
-            return;
-        }
-        getEntityManager().getTransaction().begin();
-        Keyword root = keywordFacade.getByName("Root");
-        String lastInsert = null;
-        for (Object key : props.keySet()) {
-            String value = (String) props.get(key);
-            if (keywordFacade.getByName(value) == null) {
-                lastInsert = value;
-                System.out.println("Add Country " + value);
-                Keyword k = new Keyword()
-                        .name(value)
-                        .nameUpper(value.toUpperCase())
-                        .parentId(root.getId());
-                keywordFacade.insert(k);
+    @Test
+    public void copyImages() {
+        String[] dirs = new String[] {
+        "/data/CookBookJSF/Recipes/ARD/wdr/2009"
+        };
+        for (String d : dirs){
+            File f = new File(d);
+            if (f.exists()) {
+                copyImages(f);
+            } else {
+                System.out.println(d + " DOES NOT EXIST!");
             }
         }
-        getEntityManager().getTransaction().commit();
-        if (lastInsert != null) {
-            System.out.println(keywordFacade.getByName(lastInsert).getId());
+    }
+    
+    private void copyImages(File directoryIn) {
+        
+        List<File> directories = new ArrayList<>();
+        List<Recipe> recipes = new ArrayList<>();
+        
+        String relativePath = directoryIn.getAbsolutePath().substring(sourceDirectory.length() + 1);
+        
+        for (File entry : directoryIn.listFiles()) {
+            if (entry.isDirectory()) {
+                directories.add(entry);
+            } else if (entry.getName().endsWith(".xml")) {
+                try {
+                    Recipe recipe = Recipe.unmarshal(entry.getParent(), entry.getName());
+                    if (recipe.getImageUrl() == null && recipe.getImageUrl().isBlank() && recipe.getImageUrl().indexOf('/') < 0) {
+                        continue;
+                    }
+                    recipes.add(recipe);
+                } catch (SAXException e) {
+                    System.out.println(e.getMessage());
+                }
+            }
+        }
+        if (!recipes.isEmpty()) {
+            System.out.println(relativePath + "\n");
+            String target = this.targetDirectory + "/" + relativePath;
+            
+            File directoryOut = new File(targetDirectory + "/" + relativePath);
+            String [] parts = relativePath.split("/");
+            if (directoryOut.exists()) {
+            for (File entry : directoryOut.listFiles()) {
+                if (entry.isFile() && entry.getName().endsWith(".xml")) {
+                    try {
+                        Recipe recipe = Recipe.unmarshal(entry.getParent(), entry.getName());
+                        if (recipe.getImageUrl() != null && !recipe.getImageUrl().isBlank() && recipe.getImageUrl().startsWith(recipe.getId())) {
+                            continue;
+                        }
+                        Optional<Recipe> rs = recipes.stream().filter(r -> r.getTitle().equals(recipe.getTitle())).findFirst();
+                        if (rs.isPresent()) {
+                            int index = rs.get().getImageUrl().lastIndexOf('/');
+                            if (index > 0) {
+                                String imageNameOld =  (rs.get().getImageUrl().startsWith("Recipes"))
+                                        ? rs.get().getImageUrl().substring(8)
+                                        : rs.get().getImageUrl();
+                                File imageFileOld = new File(sourceDirectory + "/" + imageNameOld);
+                                if (!imageFileOld.exists()) {
+                                    imageNameOld = parts[0] + "/" + imageNameOld;
+                                }
+                                recipe.setImageUrl(relativePath + "/" + recipe.getId() + ".jpg");
+                                System.out.println(recipe.getTitle() + ", " + imageNameOld);
+                                copyImage(imageNameOld , 
+                                        recipe.getImageUrl());
+                                recipe.marshall(target, recipe.getRelativeName());
+                            }
+                        }
+                    } catch (SAXException | IOException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
+            }
+            }
+        } 
+        for (File dir : directories) {
+            copyImages(dir);
         }
     }
 }

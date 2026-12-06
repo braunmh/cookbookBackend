@@ -37,10 +37,7 @@
                 <p:tabView id="tabview">
                     <p:tab title="Allgemeine Angabe" id="common">
                         <div class="ui-fluid formgrid grid" style="padding-top: 0.3rem">
-                            <comp:inputElement styleClass="field md:col-12 col-12">
-                                <p:inputText id="title" value="#{recipeEditBean.model.title}"/>
-                                <p:outputLabel for="@previous" value="Titel" />
-                            </comp:inputElement>
+                            <comp:inputText id="title" value="#{recipeEditBean.model.title}" label="Titel"/>
                             <comp:inputElement styleClass="field md:col-12 col-12">
                                 <p:autoComplete id="keywords" var="keyword" dropdown="true" widgetVar="keywordWidget"
                                                 multiple="true" value="#{recipeEditBean.model.keywords}"
@@ -56,14 +53,8 @@
                                     <p:outputLabel for="@previous" value="Titel" />
                                 </p:autoComplete>
                             </comp:inputElement>
-                            <comp:inputElement>
-                                <p:inputText id="yield_count" value="#{recipeEditBean.model.yield.unit}"/>
-                                <p:outputLabel for="@previous" value="Anzahl" />
-                            </comp:inputElement>
-                            <comp:inputElement>
-                                <p:inputText id="yield_unit" value="#{recipeEditBean.model.yield.value}"/>
-                                <p:outputLabel for="@previous" value="Einheit" />
-                            </comp:inputElement>
+                            <comp:inputText id="yield_count" value="#{recipeEditBean.model.yield.unit}" label="Anzahl"/>
+                            <comp:inputText id="yield_unit" value="#{recipeEditBean.model.yield.value}" label="Einheit"/>
                             <comp:inputElement>
                                 <p:autoComplete id="pathParent" var="pathParent" dropdown="false" 
                                                 multiple="false" value="#{recipeEditBean.model.directory}"
@@ -78,7 +69,6 @@
                                 <p:outputLabel for="pathParent" value="Ordner" />
                                 <p:message id="pathParentMsg" for="pathParent" display="tooltip"/>
                             </comp:inputElement>
-                            
                             <comp:inputPair>
                                 <comp:inputElementLeft>
                                     <p:selectBooleanCheckbox id="evaluated" value="#{recipeEditBean.model.evaluated}" itemLabel="ausprobiert"/>
@@ -101,6 +91,7 @@
                                             label="Url"/>
                             <comp:inputElement id="upload">
                                 <p:fileUpload mode="advanced" 
+                                              auto="true"
                                               multiple="false" update="@form"
                                               listener="#{recipeEditBean.handleUploadEvent}">
                                     <p:validateFile 
@@ -125,7 +116,7 @@
                                 </span>
                             </f:facet>
                             <f:converter converterId="ingredientsConverter"/>
-                            <p:ajax process="@this"/>
+                            <f:ajax render="@this"/>
                         </p:textEditor>
                     </p:tab>
                     <p:tab title="Zubereitung">
@@ -135,6 +126,9 @@
                                     <button class="ql-header" value="2" />
                                     <button class="ql-list" value="ordered" />
                                     <button class="ql-list" value="bullet" />
+                                </span>
+                                <span class="ql-formats">
+                                    <button class="ql-clean" />
                                 </span>
                             </f:facet>
                             <f:converter converterId="descriptionConverter"/>

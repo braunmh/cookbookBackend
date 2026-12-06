@@ -1,7 +1,7 @@
 <ui:composition template="./../common.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
-                xmlns:comp="jakarta.faces.composite/comp"
+                xmlns:cf="jakarta.faces.composite/comp"
                 xmlns:f="jakarta.faces.core"
                 xmlns:h="jakarta.faces.html"
                 xmlns:p="primefaces">
@@ -16,22 +16,26 @@
     </ui:define>
 
     <ui:define name="navigation">
-        <comp:navigation hasAside="true">
-            <p:menu overlay="true" trigger="aside-btn" my="right top" at="right bottom" toggleable="true">
+        <cf:navigation hasAside="true">
+            <p:menu overlay="true" trigger="aside-btn" my="right top" at="right bottom" toggleable="true" 
+                    rendered="#{sessionUserBean.authenticated}">
                 <p:menuitem value="Bewerten" icon="pi-fw pi pi-database" actionListener="#{recipeDisplayBean.openRatingDialog}"/>
                 <p:menuitem value="Bearbeiten" icon="pi-fw pi pi-database" actionListener="#{recipeDisplayBean.openEditDialog}"/>
             </p:menu>
-        </comp:navigation>
+        </cf:navigation>
     </ui:define>
 
     <ui:define name="content">
         <h1><h:outputText value="#{recipeDisplayBean.content.title}"/>
             <h:graphicImage rendered="#{recipeDisplayBean.content.rating gt '0'}" alt="Rating #{recipeDisplayBean.content.rating}"
                             library="image" name="rating#{recipeDisplayBean.content.rating}.gif"
-                            style="margin-left: 3px;"/>
+                            style="margin-left: 3px;"
+                            />
         </h1>
         <h:panelGroup layout="block" styleClass="r_image" rendered="#{not empty recipeDisplayBean.content.imageUrl}">
-            <h:graphicImage value="#{externalContext.contextName}/rest/recipe/image?imagePath=#{recipeDisplayBean.content.imageUrl}"/>
+            <h:graphicImage value="#{externalContext.contextName}/rest/recipe/image?imagePath=#{recipeDisplayBean.content.imageUrl}"
+                            rendered="#{sessionUserBean.authenticated}"
+                />
         </h:panelGroup>
         <h:panelGroup layout="block" styleClass="r_keyword" rendered="#{not recipeDisplayBean.content.categories.isEmpty()}">
             <h:outputText value="#{recipeDisplayBean.keywords}"/>
