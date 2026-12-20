@@ -27,15 +27,15 @@
             </table>
         </div>
         <p:menu overlay="true" trigger="mainmenu-btn" my="left top" at="left bottom" toggleable="true">
-            <p:submenu label="Suchen">
-                <p:menuitem value="Rezepte suchen" outcome="/recipe/search.xhtml" icon="pi pi-fw pi-search" partialSubmit="true"/>
-                <p:menuitem value="News" outcome="/recipe/news.xhtml" icon="pi pi-fw pi-search" partialSubmit="true" />
-                <p:menuitem value="Anmelden" action="#{adminBean.openDialogLogin()}" rendered="#{not sessionUserBean.authenticated}"/>
-                <p:menuitem value="Abmelden" action="#{adminBean.logoff()}" rendered="#{sessionUserBean.authenticated}"/>
+            <p:submenu label="Suchen" expanded="true">
+                <p:menuitem value="Rezepte suchen" outcome="/page/recipe/search.xhtml" icon="pi pi-fw pi-search" partialSubmit="true"/>
+                <p:menuitem value="News" outcome="/page/recipe/news.xhtml" icon="pi pi-fw pi-search" partialSubmit="true" />
+                <p:menuitem value="Anmelden" url="/cookbook/forcelogin" rendered="#{not sessionUserBeanCb.authenticated}"/>
+                <p:menuitem value="Abmelden" outcome="/page/recipe/search.xhtml?logoff=true" rendered="#{sessionUserBeanCb.authenticated and not sessionUserBeanCb.localUser}"/>
             </p:submenu>
-            <p:submenu label="Administration" rendered="#{sessionUserBean.authenticated}">
-                <p:menuitem value="Job" icon="pi-fw pi pi-database" outcome="/admin/jobs"/>
-                <p:menuitem value="Stichwörter" icon="pi-fw pi pi-database" action="#{adminBean.refreshCaches()}"/>
+            <p:submenu label="Administration" rendered="#{sessionUserBeanCb.authenticated}">
+                <p:menuitem value="Job" icon="pi-fw pi pi-database" outcome="/page/admin/jobs"/>
+                <p:menuitem value="Stichwörter" icon="pi-fw pi pi-database" action="#{adminBeanCb.refreshCaches()}"/>
                 <p:menuitem value="Neues Rezept" action="#{adminBean.openDialogNewRecipe()}"/>
             </p:submenu>
         </p:menu>

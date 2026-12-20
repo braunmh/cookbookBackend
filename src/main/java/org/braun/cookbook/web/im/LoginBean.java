@@ -16,20 +16,18 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.Set;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.braun.cookbook.util.DialogBean;
-import org.braun.cookbook.util.DialogParameters;
-import org.primefaces.PrimeFaces;
-import org.primefaces.model.DialogFrameworkOptions;
+import org.braun.cookbook.web.ui.BaseBean;
 
 /**
  *
  * @author mbraun
  */
-@Named
+@Named("loginBeanCB")
 @RequestScoped
-public class LoginBean implements DialogBean {
+public class LoginBean extends BaseBean {
 
     private static final Logger LOG = LogManager.getLogger();
     
@@ -39,32 +37,16 @@ public class LoginBean implements DialogBean {
     @Inject
     private SessionUserBean sessionUserBean;
     
-    @Inject
-    HttpServletRequest requestCdi;
-    
     @NotNull private String username;
 
     @NotNull private String password;
 
-    public static void openDialog(int innerWidth) {
-        DialogFrameworkOptions options = DialogFrameworkOptions.builder()
-               .modal(true)
-               .minHeight(400)
-               .fitViewport(true)
-               .responsive(true)
-               .resizable(false)
-               .draggable(false)
-               .closeOnEscape(true)
-               .build();
-        if (innerWidth < 640) {
-            options.setContentWidth(String.valueOf(innerWidth) + "px");
-        }
-        PrimeFaces.current().dialog().openDynamic("/im/loginDialog", options, 
-                DialogParameters.builder()
-                .build());
-    }
-    
     public void login() {
+        
+        if (StringUtils.isBlank(username) || StringUtils.isBlank(password)) {
+            addErrorMessage(username, "Benutzerkennung und Passwort müssen angegeben werden");
+            return;
+        }
         
         Credential credential = new UsernamePasswordCredential(
           username, new Password(password));
@@ -77,10 +59,10 @@ public class LoginBean implements DialogBean {
             response,
             withParams(credential));
         switch (status) {
-            case AuthenticationStatus.SEND_FAILURE ->  {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Userid or Password invalid", "Userid or Password invalid"));
+            case SEND_FAILURE ->  {
+                addErrorMessage(username, "Benutzerkennung oder Passwort sind falsch.");
             }   
-            case AuthenticationStatus.SUCCESS -> {
+            case SUCCESS -> {
                 initUser();
             }
             case SEND_CONTINUE -> {
@@ -97,7 +79,7 @@ public class LoginBean implements DialogBean {
      
     private void initUser() {
         if (securityContext.getCallerPrincipal() == null) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Bitte versuchen Sie es noch einmal", "Bitte versuchen Sie es noch einmal"));
+            addInfoMessage(null, "Bitte versuchen Sie es noch einmal");
             return;
         }
         securityContext.getCallerPrincipal().getName();
@@ -107,17 +89,10 @@ public class LoginBean implements DialogBean {
         }
         groups.add("user");
         sessionUserBean.authenticate(username, groups);
-        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sie wurden angemeldet. Sie können den Dialog schliessen.", "Sie wurden angemeldet. Sie können den Dialog schliessen."));
+        addInfoMessage(null, "Sie wurden angemeldet. Sie können den Dialog schliessen.");
     }
-    HttpServletRequest getHttpRequestFromFacesContext()  {
-        return (HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest();
-    }
-     
-    HttpServletResponse getHttpResponseFromFacesContext()  {
-        return (HttpServletResponse) FacesContext.getCurrentInstance().getExternalContext().getResponse();
-    }
-    
-     AuthenticationParameters withParams(Credential credential) {
+
+    private AuthenticationParameters withParams(Credential credential) {
          return new  AuthenticationParameters().credential(credential);
     }
 
@@ -137,9 +112,4 @@ public class LoginBean implements DialogBean {
         this.password = password;
     }
 
-    @Override
-    public void onload() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-    
 }

@@ -6,8 +6,11 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.ServletException;
 import java.io.Serializable;
 import java.util.List;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.braun.cookbook.backend.model.Keyword;
 import org.braun.cookbook.backend.model.RecipeShort;
 import org.braun.cookbook.backend.model.RecipeSolr;
@@ -26,9 +29,13 @@ import org.omnifaces.cdi.ViewScoped;
  */
 @Named
 @ViewScoped
-public class RecipeSearchBean implements Serializable {
+public class RecipeSearchBean extends BaseBean implements Serializable {
     
+    private static final Logger LOG = LogManager.getLogger();
+
     private RecipeSearchParameter parameter;
+    
+    private boolean logoff;
     
     private List<RecipeShort> result;
     
@@ -41,6 +48,18 @@ public class RecipeSearchBean implements Serializable {
     @PostConstruct
     public void init() {
         parameter = new RecipeSearchParameter();
+    }
+    
+    public void doLogoff() {
+        if (logoff) {
+            logoff = false;
+            sessionUserBean.logoff();
+            try {
+                getHttpRequestFromFacesContext().logout();
+            } catch (ServletException e) {
+                LOG.error(e.getMessage(), e);
+            }
+        }
     }
     
     public String reset() {
@@ -95,6 +114,13 @@ public class RecipeSearchBean implements Serializable {
     public List<CatRating> getRatingValues() {
         return CatRating.values;
     }
+
+    public boolean isLogoff() {
+        return logoff;
+    }
+
+    public void setLogoff(boolean logoff) {
+        this.logoff = logoff;
+    }
     
-   
 }

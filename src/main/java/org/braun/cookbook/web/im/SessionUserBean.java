@@ -13,7 +13,7 @@ import org.omnifaces.util.Servlets;
  *
  * @author mbraun
  */
-@Named(value = "sessionUserBean")
+@Named(value = "sessionUserBeanCb")
 @SessionScoped
 public class SessionUserBean implements Serializable {
     
@@ -91,4 +91,9 @@ public class SessionUserBean implements Serializable {
         return authenticated || isLocalUser();
     }
    
+    public void logoff() {
+        authenticated = false;
+        initialized = false;
+        groups.clear();
+    }
 }

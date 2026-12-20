@@ -7,12 +7,10 @@ import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
 import org.braun.cookbook.backend.process.DirectoryFactory;
 import org.braun.cookbook.backend.process.KeywordFacade;
 import org.braun.cookbook.backend.process.KeywordFactory;
-import org.braun.cookbook.web.im.LoginBean;
 
 /**
  *
@@ -41,14 +39,4 @@ public class AdminBean implements Serializable {
         RecipeEditBean.openDialog("", sessionUserBean.getInnerWidth());        
     }
     
-    public void openDialogLogin() {
-        LoginBean.openDialog(sessionUserBean.getImageWidth());
-    }
-    
-    public void logoff() {
-        HttpSession session = httpServletRequest.getSession(false);
-        if (session != null) {
-            session.invalidate();
-        }
-    }
 }

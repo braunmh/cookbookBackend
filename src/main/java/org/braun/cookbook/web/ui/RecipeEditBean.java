@@ -71,7 +71,7 @@ public class RecipeEditBean implements DialogBean {
         if (innerWidth < 640) {
             options.setContentWidth(String.valueOf(innerWidth) + "px");
         }
-        PrimeFaces.current().dialog().openDynamic("/recipe/editDialog", options, 
+        PrimeFaces.current().dialog().openDynamic("/page/recipe/editDialog", options, 
                 DialogParameters.builder()
                 .parameter(DialogParameters.Parameter.builder("path").add(path))
                 .build());

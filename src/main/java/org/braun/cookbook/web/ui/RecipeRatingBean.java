@@ -43,7 +43,7 @@ public class RecipeRatingBean implements DialogBean {
         if (innerWidth < 640) {
             options.setContentWidth(String.valueOf(innerWidth) + "px");
         }
-        PrimeFaces.current().dialog().openDynamic("/recipe/ratingDialog", options, 
+        PrimeFaces.current().dialog().openDynamic("/page/recipe/ratingDialog", options, 
                 DialogParameters.builder()
                 .parameter(DialogParameters.Parameter.builder("path").add(path))
                 .parameter(DialogParameters.Parameter.builder("rating").add(rating))

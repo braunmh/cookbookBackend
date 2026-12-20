@@ -16,7 +16,7 @@ import java.io.IOException;
  *
  * @author mbraun
  */
-@WebFilter(filterName = "securityFilter", urlPatterns = "*.xhtml")
+@WebFilter(filterName = "securityFilter", urlPatterns = "/page/*")
 public class SecurityFilter implements Filter {
 
     private String redirectTo;
